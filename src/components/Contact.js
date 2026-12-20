@@ -1,98 +1,108 @@
 import React, { useState } from "react";
 import emailjs from "emailjs-com";
-import contactImage from "../assets/conatct.png"; // Replace with your actual image path
+import { profile } from "../data";
+import { ArrowUpRight, Eyebrow, Magnetic } from "./ui";
 
 function Contact() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | sending | ok | err
 
   const sendEmail = (e) => {
     e.preventDefault();
-    setLoading(true);
-    setSuccess(false);
-    setError(false);
-
-    const templateParams = {
-      email: email,
-      message: message,
-    };
-
+    setStatus("sending");
     emailjs
-      .send(
-        "service_pp3eiet",
-        "template_351kri8",
-        templateParams,
-        "EYvWo1aS0EI4NTbsi"
-      )
-      .then((response) => {
-        console.log("Email sent successfully!", response.status, response.text);
-        setSuccess(true);
+      .send("service_pp3eiet", "template_351kri8", { email, message }, "EYvWo1aS0EI4NTbsi")
+      .then(() => {
+        setStatus("ok");
         setEmail("");
         setMessage("");
       })
       .catch((err) => {
         console.error("Failed to send email:", err);
-        setError(true);
-      })
-      .finally(() => {
-        setLoading(false);
+        setStatus("err");
       });
   };
 
+  const links = [
+    { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    { label: "GitHub", value: "@darshanpadithya", href: profile.github },
+    { label: "LinkedIn", value: "in/darshanpadithya", href: profile.linkedin },
+    { label: "Résumé", value: "Download PDF", href: profile.resume },
+  ];
+
   return (
-    <section
-      id="contact"
-      className="py-20 bg-gray-100 flex items-center justify-center "
-    >
-      <div className="flex max-w-6xl w-full mr-6">
-        {" "}
-        {/* Increased max-w-5xl to max-w-6xl */}
-        <div className="flex-1 p-8">
-          <img
-            src={contactImage}
-            alt="Contact"
-            className="w-full h-auto rounded-lg shadow-lg"
-          />
-        </div>
-        <div className="flex-1 bg-white p-8 rounded-lg shadow-md">
-          <h1 className="text-4xl font-bold text-gray-800 mb-8">Contact Me</h1>
-          <form onSubmit={sendEmail}>
-            <input
-              type="email"
-              placeholder="Your Email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full mb-4 p-3 border border-gray-300 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            <textarea
-              placeholder="Your Message"
-              required
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full mb-4 p-3 border border-gray-300 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              rows="4"
-            ></textarea>
-            <button
-              type="submit"
-              className={`w-full p-3 rounded-lg text-white transition ${
-                loading ? "bg-gray-400" : "bg-blue-500 hover:bg-blue-600"
-              }`}
-              disabled={loading}
-            >
-              {loading ? "Sending..." : "Send"}
-            </button>
-            {success && (
-              <p className="mt-4 text-green-500">Email sent successfully!</p>
-            )}
-            {error && (
-              <p className="mt-4 text-red-500">
-                Failed to send email. Please try again.
+    <section className="section contact" id="contact">
+      <div className="hero__glow" style={{ top: "auto", bottom: "-40vmax", left: "-20vmax", right: "auto" }} aria-hidden="true" />
+      <div className="wrap" style={{ position: "relative" }}>
+        <Eyebrow n="08">contact</Eyebrow>
+        <h2 className="contact__big" data-reveal>
+          Let's build
+          <br />
+          <span className="serif">something.</span>
+        </h2>
+
+        <div className="contact__grid">
+          <div data-reveal>
+            <p className="muted" style={{ fontSize: 18, maxWidth: 420, marginTop: 0, marginBottom: 32 }}>
+              Hiring for backend, platform or full-stack roles? Or have a
+              problem worth solving? Drop a message — I'll get back to you.
+            </p>
+            <div className="contact__links">
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  className="contact__link"
+                  href={l.href}
+                  target={l.href.startsWith("mailto") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                >
+                  <span>
+                    <small>{l.label}</small>
+                    {l.value}
+                  </span>
+                  <ArrowUpRight size={22} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <form className="form" onSubmit={sendEmail} data-reveal style={{ "--d": "0.1s" }}>
+            <div className="field">
+              <input
+                id="email"
+                type="email"
+                placeholder=" "
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+              <label htmlFor="email">Your email</label>
+            </div>
+            <div className="field">
+              <textarea
+                id="message"
+                rows="5"
+                placeholder=" "
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+              <label htmlFor="message">Tell me about it</label>
+            </div>
+            <div className="form__foot">
+              <p className={`form__msg ${status === "ok" ? "ok" : status === "err" ? "err" : "muted"}`} role="status">
+                {status === "ok" && "Sent — thanks! I'll reply soon."}
+                {status === "err" && "Couldn't send. Try again or email me directly."}
+                {(status === "idle" || status === "sending") && "Usually replies within a day or two."}
               </p>
-            )}
+              <Magnetic>
+                <button type="submit" className="btn btn--solid" disabled={status === "sending"} data-cursor="Send">
+                  {status === "sending" ? "Sending…" : "Send message"} <ArrowUpRight />
+                </button>
+              </Magnetic>
+            </div>
           </form>
         </div>
       </div>

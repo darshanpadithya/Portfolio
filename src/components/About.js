@@ -1,63 +1,94 @@
-import React from "react";
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa"; // Importing the icons
-import myImage from "../assets/por.jpg"; // Adjust the path to your image
+import React, { useEffect, useRef } from "react";
+import { impact, profile } from "../data";
+import { CountUp, Eyebrow, prefersReducedMotion } from "./ui";
+
+// Words wrapped in *asterisks* light up in the accent serif.
+const STATEMENT =
+  "I'm Darshan — a full-stack engineer in Bengaluru who designs systems *end-to-end:* architecture, backend, frontend and the automation that ties them together. I care about one thing: software with *measurable* impact.";
 
 function About() {
+  const textRef = useRef(null);
+
+  /* Light up each word as the paragraph scrolls through the viewport */
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const words = el.querySelectorAll(".w");
+    if (prefersReducedMotion()) {
+      words.forEach((w) => w.classList.add("is-lit"));
+      return;
+    }
+    let ticking = false;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 when the top reaches 85% of the viewport, 1 when the bottom reaches 45%
+      const start = vh * 0.85;
+      const end = vh * 0.45;
+      const progress = (start - r.top) / (start - end + r.height);
+      const lit = Math.floor(Math.max(0, Math.min(1, progress)) * words.length * 1.05);
+      words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const words = STATEMENT.split(" ").map((raw, i) => {
+    const accent = raw.startsWith("*");
+    const word = raw.replace(/\*/g, "");
+    return (
+      <React.Fragment key={i}>
+        <span className={`w ${accent ? "is-accent" : ""}`}>{word}</span>{" "}
+      </React.Fragment>
+    );
+  });
+
   return (
-    <section
-      id="about"
-      className="py-20 bg-white-100 flex items-center justify-center"
-    >
-      <div className="max-w-2xl text-center">
-        <h1 className="text-5xl font-extrabold mb-4 text-[#3EB489] relative">
-          <span className="relative z-10">About Me</span>
-          <span className="absolute inset-0 bg-gradient-to-r from-[#3EB489] to-[#FFD700] blur-lg opacity-30 rounded"></span>
-        </h1>
-        <p className="text-lg text-gray-600">
-          Hi, I'm{" "}
-          <span className="text-yellow-500 font-bold text-2xl">
-            Darshan P Adithya
-          </span>
-          , an aspiring software engineer driven by a passion for coding.
-          Determined to learn from industry experts and craft innovative
-          applications that drive organizational success and transform society.
-        </p>
-        <div className="mt-6">
-          <p className="text-2xl font-extrabold text-[#FFD700] p-2 inline-block rounded-lg shadow-lg border-4 border-[#FFD700] transition-transform transform hover:scale-105 hover:bg-[#3EB489] hover:text-white">
-            Welcome to my portfolio!
+    <section className="section" id="about">
+      <div className="wrap">
+        <Eyebrow n="01">about</Eyebrow>
+
+        <div className="about__grid">
+          <aside className="about__side" data-reveal>
+            <p className="mono">
+              {profile.role} · {profile.company}
+            </p>
+            <p>
+              By day I build enterprise mortgage platforms. Outside work I
+              ship products real people use — from AI apps to client
+              software.
+            </p>
+            <p className="mono muted">{profile.location}</p>
+          </aside>
+          <p className="statement" ref={textRef}>
+            {words}
           </p>
         </div>
-        <div className="mt-6 flex justify-center">
-          <a
-            href="https://github.com/darshanpadithya" // Replace with your GitHub URL
-            className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition mx-2 flex items-center"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaGithub className="mr-2" /> GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/darshanpadithya" // Replace with your LinkedIn URL
-            className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition mx-2 flex items-center"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaLinkedin className="mr-2" /> LinkedIn
-          </a>
-          <a
-            href="mailto:darshanpadithya@gmail.com" // Replace with your email
-            className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition mx-2 flex items-center"
-          >
-            <FaEnvelope className="mr-2" /> Email
-          </a>
+
+        <div className="stats">
+          {impact.map((m, i) => (
+            <div className="stat" key={m.label} data-reveal style={{ "--d": `${i * 0.08}s` }}>
+              <div className="stat__num">
+                {m.prefix && <small>{m.prefix}</small>}
+                <CountUp to={m.value} from={m.from || 0} delay={250 + i * 160} duration={m.from ? 2400 : 2000} />
+                <sup>{m.suffix}</sup>
+              </div>
+              <p>{m.label}</p>
+            </div>
+          ))}
         </div>
-      </div>
-      <div className="ml-8 flex justify-center">
-        <img
-          src={myImage}
-          alt="Darshan P Adithya"
-          className="w-[150px] h-[150px] rounded-lg shadow-lg object-cover md:w-[400px] md:h-[300px] max-w-full max-h-full"
-        />
       </div>
     </section>
   );

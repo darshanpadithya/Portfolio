@@ -1,61 +1,87 @@
 import React from "react";
-import {
-  FaJava,
-  FaReact,
-  FaJs,
-  FaPython,
-  FaAndroid,
-  FaHtml5,
-} from "react-icons/fa";
-import { SiFirebase, SiOpencv, SiTailwindcss } from "react-icons/si";
+import { projectIndex, projects, skills, specialities } from "../data";
+import { ArrowUpRight, Eyebrow } from "./ui";
+import Visual from "./Visuals";
 
-function Skills() {
-  const skills = [
-    { name: "Java", icon: <FaJava className="text-red-500" /> },
-    { name: "JavaScript", icon: <FaJs className="text-yellow-500" /> },
-    { name: "Python", icon: <FaPython className="text-blue-500" /> },
-    { name: "React", icon: <FaReact className="text-blue-500" /> },
-    { name: "React Native", icon: <FaReact className="text-blue-400" /> },
-    { name: "Firebase", icon: <SiFirebase className="text-yellow-400" /> },
-    { name: "Android Studio", icon: <FaAndroid className="text-green-500" /> },
-    { name: "OpenCV", icon: <SiOpencv className="text-blue-400" /> },
-    { name: "Tailwind CSS", icon: <SiTailwindcss className="text-teal-400" /> },
-    { name: "Web Development", icon: <FaHtml5 className="text-orange-500" /> },
-  ];
+/* Spotlight follows the pointer inside each pillar */
+const spotlight = (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+};
 
+function Skills({ onOpenProject }) {
   return (
-    <section id="skills" className="py-20 bg-gray-100 text-center">
-      <h1 className="inline-block text-5xl font-extrabold text-gray-800 mb-8 p-4 bg-white rounded-xl shadow-xl hover:text-blue-600 hover:shadow-2xl transition duration-300 ease-in-out tracking-wide">
-        My Skills
-      </h1>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 max-w-5xl mx-auto">
-        {skills.map((skill, index) => (
-          <div
-            key={index}
-            className="flex flex-col items-center bg-white rounded-lg shadow-lg p-6 hover:bg-gradient-to-r from-green-400 via-teal-500 to-blue-500 text-white transition-transform transform hover:scale-110 hover:shadow-2xl hover:rotate-2"
-            style={{ animation: `fadeIn 0.5s ease ${index * 0.1}s` }}
-          >
-            <div className="text-5xl mb-4">{skill.icon}</div>
-            <h2 className="text-xl font-bold text-gray-800 transition-colors duration-300">
-              {skill.name}
+    <section className="section" id="expertise">
+      <div className="wrap">
+        <div className="work__head">
+          <div>
+            <Eyebrow n="02">expertise</Eyebrow>
+            <h2 className="h2" data-reveal>
+              What I do <span className="serif">best.</span>
             </h2>
           </div>
-        ))}
-      </div>
+          <p className="muted" data-reveal style={{ "--d": "0.1s" }}>
+            Three specialities — each one backed by real work you can open
+            right now.
+          </p>
+        </div>
 
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
+        <div className="pillars">
+          {specialities.map((s, i) => {
+            const idx = projectIndex(s.proof);
+            const proof = projects[idx];
+            return (
+              <div
+                className="tile pillar"
+                key={s.title}
+                onMouseMove={spotlight}
+                data-reveal
+                style={{ "--d": `${i * 0.08}s`, "--pa": proof.accent }}
+              >
+                <div className="tile__head mono">
+                  <span>Speciality</span>
+                  <span>0{i + 1}</span>
+                </div>
+                <h3 className="pillar__title">{s.title}</h3>
+                <p className="pillar__line">{s.line}</p>
+                <div className="tags">
+                  {s.skills.map((k) => (
+                    <span className="tag" key={k}>
+                      {k}
+                    </span>
+                  ))}
+                </div>
+                <button className="pillar__proof" onClick={() => onOpenProject(idx)} data-cursor="Proof">
+                  <span className="pillar__thumb">
+                    {proof.visual ? <Visual name={proof.visual} accent={proof.accent} /> : <img src={proof.thumb} alt="" />}
+                  </span>
+                  <span>
+                    <small className="mono">Proof</small>
+                    {proof.title}
+                  </span>
+                  <ArrowUpRight />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="matrix" data-reveal>
+          {skills.map((g) => (
+            <div className="matrix__row" key={g.label}>
+              <span className="mono">{g.label}</span>
+              <div>
+                {g.items.map((k) => (
+                  <span key={k} className="matrix__item">
+                    {k}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

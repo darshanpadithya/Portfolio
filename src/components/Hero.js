@@ -33,9 +33,16 @@ function Hero({ onRecruiter }) {
       <div className="wrap">
         <div className="hero__body">
           <h1 className="hero__title">
-            <Line d={0.05}>{profile.first}</Line>
-            <Line d={0.15}>builds systems</Line>
-            <Line d={0.25}>
+            <span className="hero__hi">
+              <Line d={0}>
+                Hi, I'm <b>{profile.first}</b>
+                <span className="wave" aria-hidden="true">
+                  👋
+                </span>
+              </Line>
+            </span>
+            <Line d={0.12}>I build systems</Line>
+            <Line d={0.22}>
               that <span className="serif">scale.</span>
             </Line>
           </h1>
@@ -43,9 +50,9 @@ function Hero({ onRecruiter }) {
 
         <div className="hero__foot">
           <p className="hero__lede" data-reveal style={{ "--d": "0.5s" }}>
-            <span className="muted">Full-stack engineer —</span> I architect
+            <span className="muted">I'm a full-stack engineer.</span> I design
             and build <b>end-to-end systems</b>: backend, frontend and the
-            automation between. Lately: made enterprise workflows{" "}
+            automation between. Lately, I made enterprise workflows{" "}
             <b>90% faster</b>.
           </p>
 

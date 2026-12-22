@@ -206,12 +206,45 @@ function HeroScene({ inline = false }) {
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     const onMove = (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return; // touch drags spin the scene instead
       mouse.tx = e.clientX / window.innerWidth - 0.5;
       mouse.ty = e.clientY / window.innerHeight - 0.5;
       host.style.setProperty("--px", mouse.tx.toFixed(3));
       host.style.setProperty("--py", mouse.ty.toFixed(3));
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+
+    /* Drag to spin (the scene only takes pointer events where CSS allows it: the phone layout).
+       touch-action: pan-y keeps vertical page scrolling; sideways drags rotate, with a little inertia. */
+    const drag = { on: false, x: 0, y: 0, spin: 0, vel: 0, tilt: 0 };
+    const onDown = (e) => {
+      drag.on = true;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drag.vel = 0;
+      host.classList.add("is-touched");
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    };
+    const onDrag = (e) => {
+      if (!drag.on) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drag.vel = dx * 0.011;
+      drag.spin += drag.vel;
+      drag.tilt = Math.max(-0.22, Math.min(0.32, drag.tilt + dy * 0.004));
+      if (still.current) draw(6);
+    };
+    const onUp = () => {
+      drag.on = false;
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onDrag);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
 
     let boost = 0;
     let beam = 0;
@@ -226,8 +259,13 @@ function HeroScene({ inline = false }) {
       boost += ((st === 2 ? 1 : 0) - boost) * 0.03;
       beam += ((st === 1 ? 1 : st === 2 ? 0.35 : 0) - beam) * 0.05;
 
-      const yaw = Math.sin(t * 0.13) * 0.26 + mouse.x * 0.5 - 0.18;
-      const pitch = 0.3 + mouse.y * 0.12;
+      if (!drag.on) {
+        drag.spin += drag.vel;
+        drag.vel *= 0.94;
+        drag.tilt *= 0.97;
+      }
+      const yaw = Math.sin(t * 0.13) * 0.26 + mouse.x * 0.5 - 0.18 + drag.spin;
+      const pitch = 0.3 + mouse.y * 0.12 + drag.tilt;
       const cyw = Math.cos(yaw);
       const syw = Math.sin(yaw);
       const cp = Math.cos(pitch);
@@ -517,7 +555,7 @@ function HeroScene({ inline = false }) {
     let lastFrame = 0;
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
-      if (small && now - lastFrame < 32) return; // ~30 fps on phones: it's a dimmed background there
+      if (small && !drag.on && now - lastFrame < 32) return; // ~30 fps on phones, full rate while dragging
       lastFrame = now;
       draw((now - t0) / 1000);
     };
@@ -569,6 +607,10 @@ function HeroScene({ inline = false }) {
       io && io.disconnect();
       ro && ro.disconnect();
       window.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onDrag);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVis);
     };
@@ -577,6 +619,7 @@ function HeroScene({ inline = false }) {
   return (
     <div className={`scene ${inline ? "scene--inline" : ""}`} ref={hostRef} aria-hidden="true">
       <canvas ref={canvasRef} className="scene__canvas" />
+      {inline && <span className="scene__hint mono">Drag to spin</span>}
 
       <div className="scene__panel scene__code" style={{ "--d": 1.4 }}>
         <div className="scene__bar">

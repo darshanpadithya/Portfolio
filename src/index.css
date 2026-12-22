@@ -3098,37 +3098,60 @@ body.is-locked .hire-fab {
   }
 }
 
-/* ── Phones held upright: the 3D scene gets its own band above the headline ──
-   Behind the text it could only be a dim smudge; up here it is crisp and full strength. */
+/* ── Phones held upright: headline first, the 3D scene as the centrepiece, buttons at the bottom ──
+   Hero.js renders the scene inside .hero__foot (between the intro and the buttons) on these screens. */
 @media (max-width: 860px) and (orientation: portrait) {
   .hero {
-    padding-top: 72px;
+    padding-top: 88px;
+    padding-bottom: 20px;
+    justify-content: flex-start;
   }
-  .scene {
+  .hero__top {
+    margin-bottom: 0;
+    padding-bottom: 16px;
+  }
+  .hero > .wrap:not(.hero__top) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__foot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .hero__lede {
+    position: relative;
+    z-index: 1;
+    max-width: 34ch;
+  }
+  .scene.scene--inline {
     position: relative;
     top: auto;
     right: auto;
     bottom: auto;
     left: auto;
-    width: 100%;
+    width: auto;
     height: auto;
-    flex: 1 0 clamp(180px, 30svh, 340px);
-    margin-bottom: -36px;
+    flex: 1 0 clamp(180px, 27svh, 420px);
+    margin: -14px calc(var(--pad) * -1) 12px;
+    z-index: 0;
   }
-  .is-ready .scene {
+  .is-ready .scene.scene--inline {
     opacity: 1;
   }
-  .scene__canvas {
-    -webkit-mask-image: linear-gradient(transparent 0%, #000 14%, #000 66%, transparent 96%);
-    mask-image: linear-gradient(transparent 0%, #000 14%, #000 66%, transparent 96%);
+  .scene--inline .scene__canvas {
+    -webkit-mask-image: radial-gradient(ellipse 78% 66% at 50% 56%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 66% at 50% 56%, #000 55%, transparent 100%);
   }
-  .hero__top {
-    margin-bottom: 0;
-  }
-  .scene__pipe {
+  .scene--inline .scene__pipe {
     display: flex;
     top: auto;
-    bottom: 40px;
+    bottom: 6px;
     left: 0;
     right: 0;
     width: max-content;
@@ -3139,13 +3162,13 @@ body.is-locked .hire-fab {
     border-radius: 999px;
     animation: none;
   }
-  .scene__step {
+  .scene--inline .scene__step {
     width: auto;
     padding: 6px 12px;
     font-size: 12px;
     border-radius: 999px;
   }
-  .scene__arrow {
+  .scene--inline .scene__arrow {
     transform: rotate(-90deg);
   }
   .hero__foot .scroll-cue {

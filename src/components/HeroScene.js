@@ -113,7 +113,7 @@ function makeSprite() {
   return c;
 }
 
-function HeroScene() {
+function HeroScene({ inline = false }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const stepRef = useRef({ i: 0, at: 0 });
@@ -232,9 +232,9 @@ function HeroScene() {
       const syw = Math.sin(yaw);
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
-      const S = band ? Math.min(w * 0.2, h * 0.2) : Math.min(w * (small ? 0.19 : 0.155), h * 0.205);
+      const S = band ? Math.min(w * 0.21, h * 0.24) : Math.min(w * (small ? 0.19 : 0.155), h * 0.205);
       const cx = w * (small ? 0.5 : 0.55);
-      const cy = h * (band ? 0.36 : small ? 0.5 : 0.47);
+      const cy = h * (band ? 0.5 : small ? 0.5 : 0.47);
       const D = 8;
 
       const rot = (x, y, z) => {
@@ -575,7 +575,7 @@ function HeroScene() {
   }, []);
 
   return (
-    <div className="scene" ref={hostRef} aria-hidden="true">
+    <div className={`scene ${inline ? "scene--inline" : ""}`} ref={hostRef} aria-hidden="true">
       <canvas ref={canvasRef} className="scene__canvas" />
 
       <div className="scene__panel scene__code" style={{ "--d": 1.4 }}>

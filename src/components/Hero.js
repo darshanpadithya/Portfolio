@@ -1,7 +1,7 @@
 import React from "react";
 import HeroScene from "./HeroScene";
 import { profile } from "../data";
-import { ArrowUpRight, Magnetic } from "./ui";
+import { ArrowUpRight, Magnetic, useMedia } from "./ui";
 
 /* A line of text that slides up out of a mask once the page is ready. */
 const Line = ({ children, d }) => (
@@ -10,12 +10,16 @@ const Line = ({ children, d }) => (
   </span>
 );
 
+/* Upright phones & tablets: headline first, the 3D scene as the centrepiece, buttons in thumb reach */
+const STACKED = "(max-width: 860px) and (orientation: portrait)";
+
 function Hero({ onRecruiter }) {
+  const stacked = useMedia(STACKED);
   return (
     <header className="hero" id="top">
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__glow" aria-hidden="true" />
-      <HeroScene />
+      {!stacked && <HeroScene />}
 
       <div className="wrap hero__top">
         <span className="status">
@@ -44,6 +48,8 @@ function Hero({ onRecruiter }) {
             automation between. Lately: made enterprise workflows{" "}
             <b>90% faster</b>.
           </p>
+
+          {stacked && <HeroScene inline />}
 
           <div className="hero__ctas" data-reveal style={{ "--d": "0.6s" }}>
             <Magnetic>

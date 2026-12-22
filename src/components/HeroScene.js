@@ -183,7 +183,11 @@ function HeroScene() {
 
     let w = 0;
     let h = 0;
+    // Upright phones show the scene as its own band above the headline, with the pipeline pill under it
+    const bandQuery = window.matchMedia("(max-width: 860px) and (orientation: portrait)");
+    let band = bandQuery.matches;
     const resize = () => {
+      band = bandQuery.matches;
       const r = canvas.getBoundingClientRect();
       // Phones are 2.5-3x screens: rendering below that gets stretched and looks pixelated
       const dpr = Math.min(window.devicePixelRatio || 1, small ? 2.5 : 2);
@@ -228,9 +232,9 @@ function HeroScene() {
       const syw = Math.sin(yaw);
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
-      const S = Math.min(w * (small ? 0.19 : 0.155), h * 0.205);
+      const S = band ? Math.min(w * 0.2, h * 0.2) : Math.min(w * (small ? 0.19 : 0.155), h * 0.205);
       const cx = w * (small ? 0.5 : 0.55);
-      const cy = h * (small ? 0.5 : 0.47);
+      const cy = h * (band ? 0.36 : small ? 0.5 : 0.47);
       const D = 8;
 
       const rot = (x, y, z) => {
@@ -538,6 +542,12 @@ function HeroScene() {
       if (still.current) stillFrame();
     };
     window.addEventListener("resize", onResize);
+    // On phones the scene is a flexible band, so its box can change without a window resize
+    let ro = null;
+    if ("ResizeObserver" in window) {
+      ro = new ResizeObserver(onResize);
+      ro.observe(canvas);
+    }
     const onVis = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", onVis);
 
@@ -557,6 +567,7 @@ function HeroScene() {
     return () => {
       stop();
       io && io.disconnect();
+      ro && ro.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVis);

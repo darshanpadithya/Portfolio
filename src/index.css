@@ -3097,3 +3097,58 @@ body.is-locked .hire-fab {
     top: max(23%, 150px);
   }
 }
+
+/* ── Phones held upright: the 3D scene gets its own band above the headline ──
+   Behind the text it could only be a dim smudge; up here it is crisp and full strength. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .hero {
+    padding-top: 72px;
+  }
+  .scene {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    flex: 1 0 clamp(200px, 36svh, 380px);
+    margin-bottom: -36px;
+  }
+  .is-ready .scene {
+    opacity: 1;
+  }
+  .scene__canvas {
+    -webkit-mask-image: linear-gradient(transparent 0%, #000 14%, #000 66%, transparent 96%);
+    mask-image: linear-gradient(transparent 0%, #000 14%, #000 66%, transparent 96%);
+  }
+  .hero__top {
+    margin-bottom: 0;
+  }
+  .scene__pipe {
+    display: flex;
+    top: auto;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    width: max-content;
+    margin: 0 auto;
+    flex-direction: row;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    animation: none;
+  }
+  .scene__step {
+    width: auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+  .scene__arrow {
+    transform: rotate(-90deg);
+  }
+  .hero__foot .scroll-cue {
+    display: none;
+  }
+}

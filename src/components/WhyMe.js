@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useRef } from "react";
 import { projectIndex, reasons } from "../data";
-import { ArrowUpRight, Eyebrow, Magnetic } from "./ui";
+import { ArrowUpRight, Eyebrow, Magnetic, SwipeDots } from "./ui";
 import Terminal from "./Terminal";
 
 function WhyMe({ onOpenProject, onRecruiter }) {
+  const rowRef = useRef(null);
   return (
     <section className="section why" id="why">
       <div className="wrap">
@@ -26,7 +27,8 @@ function WhyMe({ onOpenProject, onRecruiter }) {
             </div>
           </div>
 
-          <ol className="reasons">
+          <div className="why__list">
+          <ol className="reasons swipe-row" ref={rowRef}>
             {reasons.map((r, i) => (
               <li className="reason" key={r.title} data-reveal style={{ "--d": `${(i % 2) * 0.08}s` }}>
                 <span className="reason__n">0{i + 1}</span>
@@ -49,6 +51,8 @@ function WhyMe({ onOpenProject, onRecruiter }) {
               </li>
             ))}
           </ol>
+          <SwipeDots target={rowRef} count={reasons.length} />
+          </div>
         </div>
 
         <div className="term-wrap" id="terminal">

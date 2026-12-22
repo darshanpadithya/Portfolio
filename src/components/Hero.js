@@ -53,7 +53,7 @@ function Hero({ onRecruiter }) {
             </Magnetic>
             <Magnetic>
               <button className="btn btn--ghost" onClick={onRecruiter}>
-                Hiring? 30-sec view
+                <span className="hide-xs">Hiring?</span>30-sec view
               </button>
             </Magnetic>
           </div>

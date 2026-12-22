@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { projectIndex, projects, skills, specialities } from "../data";
 import { ArrowUpRight, Eyebrow } from "./ui";
 import Visual from "./Visuals";
@@ -11,6 +11,7 @@ const spotlight = (e) => {
 };
 
 function Skills({ onOpenProject }) {
+  const [tab, setTab] = useState(0);
   return (
     <section className="section" id="expertise">
       <div className="wrap">
@@ -67,9 +68,23 @@ function Skills({ onOpenProject }) {
           })}
         </div>
 
+        {/* Phones: one group at a time behind these tabs, instead of a wall of words */}
+        <div className="matrix__tabs" role="tablist" aria-label="Skill groups">
+          {skills.map((g, i) => (
+            <button
+              key={g.label}
+              role="tab"
+              aria-selected={i === tab}
+              className={i === tab ? "is-on" : ""}
+              onClick={() => setTab(i)}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
         <div className="matrix" data-reveal>
-          {skills.map((g) => (
-            <div className="matrix__row" key={g.label}>
+          {skills.map((g, i) => (
+            <div className={`matrix__row ${i === tab ? "is-active" : ""}`} key={g.label}>
               <span className="mono">{g.label}</span>
               <div>
                 {g.items.map((k) => (

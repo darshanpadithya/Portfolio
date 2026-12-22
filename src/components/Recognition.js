@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { recognition } from "../data";
-import { Eyebrow } from "./ui";
+import { Eyebrow, SwipeDots } from "./ui";
 
 const spotlight = (e) => {
   const r = e.currentTarget.getBoundingClientRect();
@@ -9,6 +9,7 @@ const spotlight = (e) => {
 };
 
 function Recognition() {
+  const rowRef = useRef(null);
   return (
     <section className="section" id="recognition" style={{ paddingTop: 0 }}>
       <div className="wrap">
@@ -17,7 +18,7 @@ function Recognition() {
           Awards, papers &amp; <span className="serif">degrees.</span>
         </h2>
 
-        <div className="awards">
+        <div className="awards swipe-row" ref={rowRef}>
           {recognition.map((r, i) => (
             <article
               className="tile award"
@@ -36,6 +37,7 @@ function Recognition() {
             </article>
           ))}
         </div>
+        <SwipeDots target={rowRef} count={recognition.length} />
       </div>
     </section>
   );

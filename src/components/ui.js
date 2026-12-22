@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -175,4 +175,42 @@ export function confetti() {
     );
   }
   setTimeout(() => layer.remove(), 3000);
+}
+
+/* Position dots under a swipeable row of cards (phones only; hidden by CSS elsewhere). */
+export function SwipeDots({ target, count }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const kids = el.children;
+        if (kids.length < 2) return;
+        const step = kids[1].offsetLeft - kids[0].offsetLeft;
+        let i = step ? Math.round(el.scrollLeft / step) : 0;
+        if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 4) i = kids.length - 1;
+        setActive(Math.max(0, Math.min(kids.length - 1, i)));
+      });
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [target]);
+  return (
+    <div className="swipe" aria-hidden="true">
+      <span className="swipe__dots">
+        {Array.from({ length: count }, (_, i) => (
+          <i key={i} className={i === active ? "is-on" : ""} />
+        ))}
+      </span>
+      <span className="swipe__hint mono">
+        {active + 1} / {count} · swipe
+      </span>
+    </div>
+  );
 }

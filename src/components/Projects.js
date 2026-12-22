@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { projects } from "../data";
-import { ArrowUpRight, Eyebrow, prefersReducedMotion } from "./ui";
+import { ArrowUpRight, Eyebrow, SwipeDots, prefersReducedMotion } from "./ui";
 import Visual from "./Visuals";
 
 const TOUCH = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(hover: none)").matches;
@@ -57,6 +57,7 @@ export function Media({ project, onOpen, className = "card__media" }) {
 
 function Projects({ onOpen }) {
   const listRef = useRef(null);
+  const moreRef = useRef(null);
   const featured = projects.filter((p) => p.featured);
   const more = projects.filter((p) => !p.featured);
   const indexOf = (p) => projects.indexOf(p);
@@ -187,7 +188,7 @@ function Projects({ onOpen }) {
             </span>
             <p className="muted">AI, computer vision, mobile and web — {TOUCH ? "tap any card for the full story." : "hover to preview."}</p>
           </div>
-          <div className="more__grid">
+          <div className="more__grid swipe-row" ref={moreRef}>
             {more.map((p, i) => (
               <article
                 className="mini"
@@ -216,6 +217,7 @@ function Projects({ onOpen }) {
               </article>
             ))}
           </div>
+          <SwipeDots target={moreRef} count={more.length} />
         </div>
       </div>
     </section>

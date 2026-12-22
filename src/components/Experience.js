@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { experience, profile } from "../data";
 import { ArrowUpRight, Eyebrow, prefersReducedMotion } from "./ui";
 
 function Experience() {
   const listRef = useRef(null);
+  const [open, setOpen] = useState({});
 
   /* The timeline rail fills as you scroll; dots light up as they pass the middle. */
   useEffect(() => {
@@ -74,7 +75,7 @@ function Experience() {
                   {job.current && <span className="xp__now">Current</span>}
                   <span className="mono muted">{job.place}</span>
                 </div>
-                <ul className="xp__points">
+                <ul className={`xp__points ${open[job.company] ? "is-open" : ""}`}>
                   {job.points.map(([a, strong, b], n) => (
                     <li key={n}>
                       {a}
@@ -83,6 +84,15 @@ function Experience() {
                     </li>
                   ))}
                 </ul>
+                {job.points.length > 2 && (
+                  <button
+                    className="xp__more mono"
+                    aria-expanded={!!open[job.company]}
+                    onClick={() => setOpen((o) => ({ ...o, [job.company]: !o[job.company] }))}
+                  >
+                    {open[job.company] ? "Show less" : `+ ${job.points.length - 2} more`}
+                  </button>
+                )}
                 <div className="tags">
                   {job.tags.map((t) => (
                     <span className="tag" key={t}>

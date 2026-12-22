@@ -102,14 +102,14 @@ const BASE = RACKS.filter((r) => !r.extra).length;
 
 function makeSprite() {
   const c = document.createElement("canvas");
-  c.width = c.height = 32;
+  c.width = c.height = 64;
   const g = c.getContext("2d");
-  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, "rgba(205,255,232,1)");
   gr.addColorStop(0.22, "rgba(98,226,170,0.85)");
   gr.addColorStop(1, "rgba(62,180,137,0)");
   g.fillStyle = gr;
-  g.fillRect(0, 0, 32, 32);
+  g.fillRect(0, 0, 64, 64);
   return c;
 }
 
@@ -185,7 +185,8 @@ function HeroScene() {
     let h = 0;
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 2);
+      // Phones are 2.5-3x screens: rendering below that gets stretched and looks pixelated
+      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2.5 : 2);
       w = r.width;
       h = r.height;
       const W = Math.max(1, Math.round(w * dpr));
